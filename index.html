@@ -344,6 +344,20 @@
   .jig-empty{text-align:center;color:var(--muted);font-size:14px;padding:44px 12px;margin:0;}
   .jig-formula{text-align:center;font-size:14px;color:var(--muted);margin:8px 0 0;min-height:32px;}
   .jig-formula b{font-family:"IBM Plex Mono",monospace;font-size:21px;color:var(--ink);margin-left:6px;}
+  .stage-label{font-size:12.5px;font-weight:600;color:var(--muted);margin-right:2px;}
+  .stage-row{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;margin-left:8px;}
+  @media (max-width:560px){.stage-row{margin-left:0;gap:4px;width:100%;} .stage-row .level-btn{padding:7px 11px;}}
+  .chip-cols{display:grid;grid-template-columns:1fr 1fr;gap:12px;max-width:440px;margin:10px auto 0;}
+  .chips{display:flex;flex-direction:column;align-items:center;gap:6px;}
+  .chip{
+    border:none;border-radius:9px;min-width:112px;height:42px;padding:0 10px;
+    display:inline-flex;align-items:center;justify-content:center;
+    font-family:"IBM Plex Sans", sans-serif;font-weight:700;font-size:20px;
+  }
+  button.chip{cursor:pointer;}
+  button.chip:hover,button.chip:focus-visible{outline:2.5px solid var(--ink);outline-offset:1px;}
+  .learn-ions{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 12px;font-size:14px;}
+  .learn-ions span{display:flex;flex-direction:column;align-items:center;gap:4px;}
   .chamber-shell.drop-ready{border-color:var(--accent);border-style:solid;}
   .drag-ghost{position:fixed;z-index:50;pointer-events:none;transform:translate(-50%,-50%);}
   .feedback .btn{display:inline-block;margin-top:10px;}
@@ -367,6 +381,7 @@
   .ion-tiles{display:flex;flex-wrap:wrap;gap:6px;}
   .palette-section .chamber-label{margin-top:0;}
   .ion-tiles .tile{width:88px;height:94px;flex-direction:column;gap:2px;}
+  .ion-tiles .tile .plain{flex:1;min-height:0;}
   .ion-tiles .tile small{font-weight:500;font-size:11px;color:var(--muted);white-space:nowrap;}
   .ion-tiles .tile .jig{max-height:72px;}
 
@@ -412,7 +427,7 @@
     <div>
       <p class="eyebrow" id="eyebrow">Ionic bonding</p>
       <h1>Bond Builder</h1>
-      <p class="subhead" id="subhead">Fit positive and negative ions together like jigsaw pieces. When every tab has a socket, the charges balance.</p>
+      <p class="subhead" id="subhead">Combine positive and negative ions until the charges balance. Start with the jigsaw, then try it from the charges, then from memory.</p>
     </div>
     <div class="mode-tabs" role="tablist">
       <button class="mode-tab active" id="tab-ionic" role="tab" aria-selected="true">Ionic</button>
@@ -439,7 +454,7 @@
           <span class="readout-value" id="read-score">--</span>
         </div>
         <div class="readout">
-          <span class="readout-label">Total charge</span>
+          <span class="readout-label" id="read-third-label">Total charge</span>
           <span class="readout-value" id="read-charge">--</span>
         </div>
       </div>
@@ -539,7 +554,7 @@
       ? "Ionic bonding"
       : "Covalent bonding · H, C, N, O, Cl";
     document.getElementById("subhead").textContent = mode==="ionic"
-      ? "Fit positive and negative ions together like jigsaw pieces. When every tab has a socket, the charges balance."
+      ? "Combine positive and negative ions until the charges balance. Start with the jigsaw, then try it from the charges, then from memory."
       : "Spend moves pulling elements onto the bench, then click pairs of atoms to bond them — a single shared pair is free, upgrading to double or triple costs a move.";
   }
 
@@ -696,7 +711,138 @@
         {name:"Plumbous Chloride",formula:"PbCl₂", elements:{Pb:1, Cl:2}},
       ],
     },
+    /* Levels 7-10 (stage "charges") drop the jigsaw: ions are plain tiles with
+       their charge, and nothing adds the charges up. Levels 11-14 (stage
+       "memory") hide every charge. metals/groups choose the extra ion tiles. */
+    {
+      name: "Level 7: Simple Ions",
+      stage: "charges", metals: false, groups: false,
+      formulaMode: "never",
+      revealCharges: true,
+      hint: "No puzzle pieces now. Add up the charges yourself until they cancel to zero.",
+      challenges: [
+        {name:"Magnesium Fluoride", formula:"MgF₂", elements:{Mg:1, F:2}},
+        {name:"Calcium Sulfide", formula:"CaS", elements:{Ca:1, S:1}},
+        {name:"Potassium Oxide", formula:"K₂O", elements:{K:2, O:1}},
+        {name:"Aluminium Chloride", formula:"AlCl₃", elements:{Al:1, Cl:3}},
+        {name:"Sodium Nitride", formula:"Na₃N", elements:{Na:3, N:1}},
+        {name:"Aluminium Sulfide", formula:"Al₂S₃", elements:{Al:2, S:3}},
+      ],
+    },
+    {
+      name: "Level 8: Metals With More Than One Charge",
+      stage: "charges", metals: true, groups: false,
+      formulaMode: "never",
+      revealCharges: true,
+      hint: "The Roman numeral in the name is the metal's charge.",
+      challenges: [
+        {name:"Copper(II) Chloride", formula:"CuCl₂", elements:{Cu:1, Cl:2}},
+        {name:"Iron(III) Oxide", formula:"Fe₂O₃", elements:{Fe:2, O:3}},
+        {name:"Copper(I) Sulfide", formula:"Cu₂S", elements:{Cu:2, S:1}},
+        {name:"Tin(IV) Sulfide", formula:"SnS₂", elements:{Sn:1, S:2}},
+        {name:"Lead(II) Fluoride", formula:"PbF₂", elements:{Pb:1, F:2}},
+        {name:"Iron(II) Sulfide", formula:"FeS", elements:{Fe:1, S:1}},
+      ],
+    },
+    {
+      name: "Level 9: Polyatomic Ions",
+      stage: "charges", metals: false, groups: true,
+      formulaMode: "never",
+      revealCharges: true,
+      hint: "A polyatomic ion is one unit. Its charge belongs to the whole group.",
+      challenges: [
+        {name:"Sodium Nitrate", formula:"NaNO₃", elements:{Na:1, NO3:1}},
+        {name:"Calcium Carbonate", formula:"CaCO₃", elements:{Ca:1, CO3:1}},
+        {name:"Potassium Sulfate", formula:"K₂SO₄", elements:{K:2, SO4:1}},
+        {name:"Lithium Phosphate", formula:"Li₃PO₄", elements:{Li:3, PO4:1}},
+        {name:"Sodium Acetate", formula:"NaCH₃COO", elements:{Na:1, CH3COO:1}},
+        {name:"Ammonium Nitrate", formula:"NH₄NO₃", elements:{NH4:1, NO3:1}},
+      ],
+    },
+    {
+      name: "Level 10: Polyatomic Ions With Brackets",
+      stage: "charges", metals: true, groups: true,
+      formulaMode: "never",
+      revealCharges: true,
+      hint: "Find the smallest number that both charges divide into. That is the total each side needs.",
+      challenges: [
+        {name:"Aluminium Hydroxide", formula:"Al(OH)₃", elements:{Al:1, OH:3}},
+        {name:"Calcium Nitrate", formula:"Ca(NO₃)₂", elements:{Ca:1, NO3:2}},
+        {name:"Ammonium Carbonate", formula:"(NH₄)₂CO₃", elements:{NH4:2, CO3:1}},
+        {name:"Magnesium Phosphate", formula:"Mg₃(PO₄)₂", elements:{Mg:3, PO4:2}},
+        {name:"Iron(III) Sulfate", formula:"Fe₂(SO₄)₃", elements:{Fe:2, SO4:3}},
+        {name:"Copper(II) Hydroxide", formula:"Cu(OH)₂", elements:{Cu:1, OH:2}},
+      ],
+    },
+    {
+      name: "Level 11: Simple Ions",
+      stage: "memory", metals: false, groups: false,
+      formulaMode: "never",
+      revealCharges: false,
+      hint: "No charges are shown. Use each element's group to work out its charge.",
+      challenges: [
+        {name:"Lithium Chloride", formula:"LiCl", elements:{Li:1, Cl:1}},
+        {name:"Magnesium Sulfide", formula:"MgS", elements:{Mg:1, S:1}},
+        {name:"Calcium Chloride", formula:"CaCl₂", elements:{Ca:1, Cl:2}},
+        {name:"Sodium Oxide", formula:"Na₂O", elements:{Na:2, O:1}},
+        {name:"Aluminium Fluoride", formula:"AlF₃", elements:{Al:1, F:3}},
+        {name:"Potassium Fluoride", formula:"KF", elements:{K:1, F:1}},
+      ],
+    },
+    {
+      name: "Level 12: Trickier Ratios",
+      stage: "memory", metals: false, groups: false,
+      formulaMode: "never",
+      revealCharges: false,
+      hint: "No charges are shown. These need more ions before the charges cancel.",
+      challenges: [
+        {name:"Lithium Nitride", formula:"Li₃N", elements:{Li:3, N:1}},
+        {name:"Calcium Nitride", formula:"Ca₃N₂", elements:{Ca:3, N:2}},
+        {name:"Aluminium Oxide", formula:"Al₂O₃", elements:{Al:2, O:3}},
+        {name:"Sodium Phosphide", formula:"Na₃P", elements:{Na:3, P:1}},
+        {name:"Beryllium Fluoride", formula:"BeF₂", elements:{Be:1, F:2}},
+        {name:"Aluminium Nitride", formula:"AlN", elements:{Al:1, N:1}},
+      ],
+    },
+    {
+      name: "Level 13: Polyatomic Ions",
+      stage: "memory", metals: false, groups: true,
+      formulaMode: "never",
+      revealCharges: false,
+      hint: "You need the polyatomic ion charges from memory. Use the group for everything else.",
+      challenges: [
+        {name:"Lithium Nitrate", formula:"LiNO₃", elements:{Li:1, NO3:1}},
+        {name:"Magnesium Sulfate", formula:"MgSO₄", elements:{Mg:1, SO4:1}},
+        {name:"Sodium Carbonate", formula:"Na₂CO₃", elements:{Na:2, CO3:1}},
+        {name:"Potassium Phosphate", formula:"K₃PO₄", elements:{K:3, PO4:1}},
+        {name:"Potassium Acetate", formula:"KCH₃COO", elements:{K:1, CH3COO:1}},
+        {name:"Lithium Hydroxide", formula:"LiOH", elements:{Li:1, OH:1}},
+      ],
+    },
+    {
+      name: "Level 14: Everything Together",
+      stage: "memory", metals: true, groups: true,
+      formulaMode: "never",
+      revealCharges: false,
+      hint: "No charges are shown. A Roman numeral gives you the metal's charge.",
+      challenges: [
+        {name:"Aluminium Nitrate", formula:"Al(NO₃)₃", elements:{Al:1, NO3:3}},
+        {name:"Ammonium Phosphate", formula:"(NH₄)₃PO₄", elements:{NH4:3, PO4:1}},
+        {name:"Copper(II) Nitrate", formula:"Cu(NO₃)₂", elements:{Cu:1, NO3:2}},
+        {name:"Iron(III) Hydroxide", formula:"Fe(OH)₃", elements:{Fe:1, OH:3}},
+        {name:"Magnesium Acetate", formula:"Mg(CH₃COO)₂", elements:{Mg:1, CH3COO:2}},
+        {name:"Ammonium Sulfide", formula:"(NH₄)₂S", elements:{NH4:2, S:1}},
+      ],
+    },
   ];
+
+  /* The level picker shows one row per stage. */
+  const STAGES = [
+    {id:"jigsaw",  label:"Jigsaw"},
+    {id:"charges", label:"Charges only"},
+    {id:"memory",  label:"From memory"},
+  ];
+  function stageOf(level){ return LEVELS[level].stage || "jigsaw"; }
 
   /* ---------- level introductions ----------
      Shown before the first request of each level after Level 1. `pieces` is a
@@ -713,6 +859,24 @@
      pieces:["Sn2","O"]},
     {text:"Older names use an ending instead of a Roman numeral. The ending -ous means the metal's lower charge and -ic means its higher charge. Copper: cuprous 1+, cupric 2+. Iron: ferrous 2+, ferric 3+. Tin: stannous 2+, stannic 4+. Lead: plumbous 2+, plumbic 4+. The picture shows cupric oxide, CuO.",
      pieces:["Cu2","O"]},
+    {text:"The puzzle pieces are gone. Use the charges instead. Calcium is 2+ and chloride is 1−. One of each leaves 1+, so you need a second chloride: 2+ and 2 × 1− add to zero.",
+     pieces:["Ca","Cl","Cl"]},
+    {text:"The Roman numeral tells you which ion to pick. Iron(III) is Fe³⁺, so it needs three chlorides, each 1−, to reach zero.",
+     pieces:["Fe3","Cl","Cl","Cl"]},
+    {text:"Treat each polyatomic ion as one unit with one charge. Sulfate is 2−, so it needs two sodium ions, each 1+.",
+     pieces:["Na","Na","SO4"]},
+    {text:"For harder ratios, find the smallest total both charges divide into. Aluminium is 3+ and carbonate is 2−, so both sides need to reach 6. That's 2 aluminiums and 3 carbonates. Remember the brackets.",
+     pieces:["Al","Al","CO3","CO3","CO3"]},
+    {text:"Now the charges are hidden, but the periodic table gives them away. Groups 1, 2 and 13 lose electrons: 1+, 2+ and 3+. Groups 15, 16 and 17 gain electrons: 3−, 2− and 1−. Magnesium is in group 2 and chlorine is in group 17, so you need two chlorides. Remember the pattern, because it won't be on the next screen.",
+     pieces:["Mg","Cl","Cl"]},
+    {text:"Same idea, with bigger ratios. Magnesium is in group 2, so 2+. Nitrogen is in group 15, so 3−. Both divide into 6, so you need 3 magnesiums and 2 nitrides.",
+     pieces:["Mg","Mg","Mg","N","N"]},
+    {text:"Polyatomic ions aren't on the periodic table, so you have to remember their charges. Learn these before you start.",
+     learn:["NH4","OH","NO3","CH3COO","SO4","CO3","PO4"],
+     pieces:["Ca","SO4"]},
+    {text:"Everything is mixed together. Copper, iron, lead and tin have one tile each, so read the Roman numeral for the charge. Check you still remember these ions.",
+     learn:["NH4","OH","NO3","CH3COO","SO4","CO3","PO4"],
+     pieces:["Fe2","OH","OH"]},
   ];
 
   /* ---------- jigsaw pieces (pure: entry in, SVG string out) ----------
@@ -795,6 +959,19 @@
     return '<svg class="jig" aria-hidden="true" viewBox="' + x + ' -3 ' + w + ' ' + h + '" width="' + w*scale + '" height="' + h*scale + '">' + pieceSVG(e, 0, null, fontSize) + '</svg>';
   }
 
+  /* The same ions without the jigsaw: equal-sized tiles that give no clue about
+     size of charge. Used from Level 7. */
+  function chipsHTML(ions, opts){
+    const side = positive=> '<div class="chips">' + ions.filter(a=>(a.charge>0)===positive).map(a=>{
+      const label = opts.showCharge ? ionLabel(a) : subscripts(a.symbol);
+      const style = ' style="background:' + a.bg + ';color:' + a.fg + '"';
+      return opts.interactive
+        ? '<button class="chip" data-piece="' + a.id + '"' + style + ' aria-label="Remove ' + a.name + '">' + label + '</button>'
+        : '<span class="chip"' + style + '>' + label + '</span>';
+    }).join("") + '</div>';
+    return '<div class="chip-cols">' + side(true) + side(false) + '</div>';
+  }
+
   /* Formula of whatever is on the bench: positive ions first, brackets round a
      polyatomic ion only when there is more than one of it. */
   function benchFormula(ions){
@@ -830,7 +1007,7 @@
       view, level, learnStep: 0, learnTry: false,
       order: level===0 ? LEVELS[0].challenges.slice() : shuffled(LEVELS[level].challenges),
       movesLeft: TOTAL_MOVES, score: 0, challengeIndex: 0,
-      workspace: [], solved: false,
+      workspace: [], solved: false, reveal: false, hints: 0,
       completed: (state && state.completed) || [],
     };
   }
@@ -851,7 +1028,7 @@
   }
   function chargesVisible(){
     if(!LEVELS[state.level].revealCharges) return false;
-    return state.challengeIndex < 3;
+    return stageOf(state.level)==="charges" || state.challengeIndex < 3;
   }
 
   function gcd(a,b){ return b===0 ? a : gcd(b, a%b); }
@@ -862,12 +1039,42 @@
     el.textContent = msg;
   }
 
+  /* Memory levels have a single tile per variable-charge metal. Its charge comes
+     from the compound being made, which names it with a Roman numeral. */
+  function memoryMetal(symbol){
+    const states = Object.values(TRANSITION_METALS).filter(e=>e.symbol===symbol);
+    const target = currentChallenge().elements;
+    let charge = states[0].charge;
+    if(target[symbol]){
+      const other = Object.keys(target).find(k=>k!==symbol);
+      charge = -ionEntry(other).charge * target[other] / target[symbol];
+    }
+    const e = states.find(x=>x.charge===charge) || states[0];
+    // One fixed colour per metal, so the tile doesn't hint at its charge.
+    return Object.assign({}, e, {bg:states[0].bg, fg:states[0].fg, name:e.name.replace(/\(.*\)/,"")});
+  }
+
+  function chargeReason(symbol){
+    const e = ELEMENTS[symbol];
+    if(e) return e.name + " is in group " + e.group + ", so its ion is " + fmtCharge(e.charge) + ".";
+    if(POLYATOMIC_IONS[symbol]) return POLYATOMIC_IONS[symbol].name + " is " + fmtCharge(POLYATOMIC_IONS[symbol].charge) + ".";
+    const m = memoryMetal(symbol);
+    return "The Roman numeral makes " + m.name.toLowerCase() + " " + fmtCharge(m.charge) + ".";
+  }
+
+  function showChargeHint(){
+    state.reveal = true;
+    state.hints++;
+    setFeedback("neutral", Object.keys(currentChallenge().elements).map(chargeReason).join(" "));
+    render();
+  }
+
   function plural(n, word){ return n + " " + word + (n===1 ? "" : "s"); }
 
   function addIon(entry){
     if(state.view!=="play" || state.solved) return;
     if(entry.charge===null){
-      setFeedback("error", entry.name + " doesn't form a simple ion, so it has no jigsaw piece. Pick a metal and a non-metal that do. That didn't cost a move.");
+      setFeedback("error", entry.name + " doesn't form a simple ion, so you can't use it here. Pick a metal and a non-metal that do. That didn't cost a move.");
       return;
     }
     if(state.movesLeft<=0){ setFeedback("error","You have no moves left. Check what's on the bench, or restart the level."); return; }
@@ -900,6 +1107,7 @@
 
   function benchHint(){
     const t = chargeTotals();
+    if(stageOf(state.level)!=="jigsaw") return "Keep adding ions until you think the charges cancel, then check. Tap an ion on the bench to remove it.";
     if(!t.neg) return "Now add a negative ion to fill the gap. Tap a piece on the bench to remove it.";
     if(!t.pos) return "Now add a positive ion to fill the gap. Tap a piece on the bench to remove it.";
     if(t.pos > t.neg) return "The positive side is longer by " + (t.pos-t.neg) + ". Add to the negative side.";
@@ -930,7 +1138,26 @@
       return;
     }
     if(t.pos !== t.neg){
-      const n = Math.abs(t.pos-t.neg);
+      const n = Math.abs(t.pos-t.neg), stage = stageOf(state.level);
+      if(stage==="charges"){
+        setFeedback("error","Not balanced yet. The charges add up to " + fmtCharge(t.pos-t.neg) + ", and they need to add up to zero.");
+        return;
+      }
+      if(stage==="memory"){
+        const right = Object.keys(counts).every(s=>challenge.elements[s]!==undefined);
+        setFeedback("error", right ? "The charges don't cancel yet. Think about the charge on each ion, then change how many you have."
+          : "Those aren't the ions in " + challenge.name + ". Read the name again.");
+        if(right && !state.reveal){
+          const b = document.createElement("button");
+          b.className = "btn ghost";
+          b.textContent = "Show me the charges";
+          b.addEventListener("click", showChargeHint);
+          const el = document.getElementById("feedback");
+          el.appendChild(document.createElement("br"));
+          el.appendChild(b);
+        }
+        return;
+      }
       setFeedback("error", t.pos > t.neg
         ? plural(n,"tab") + (n===1 ? " has" : " have") + " no socket. Add more negative ions until both sides are the same length."
         : plural(n,"socket") + (n===1 ? " is" : " are") + " still empty. Add more positive ions until both sides are the same length.");
@@ -939,18 +1166,18 @@
     const target = challenge.elements;
     const wrong = symbols.filter(s=>target[s]===undefined);
     if(wrong.length){
-      setFeedback("error","The pieces fit, but this isn't " + challenge.name + ". Read the name again and check your " + (wrong.length===2 ? "two ions." : wrong[0] + " piece."));
+      setFeedback("error","The charges balance, but this isn't " + challenge.name + ". Read the name again and check your " + (wrong.length===2 ? "two ions." : subscripts(wrong[0]) + "."));
       return;
     }
     const g = gcd(counts[symbols[0]], counts[symbols[1]]);
     if(symbols.some(s=>counts[s]/g !== target[s])){
       const metal = ions.find(a=>a.charge>0);
-      setFeedback("error","The pieces fit, but " + metal.symbol + " has the wrong charge for this compound. " +
-        (LEVELS[state.level].formulaMode==="always" ? "Compare your formula with the one you were asked for." : "Look at the name again, then try the other " + metal.symbol + " piece."));
+      setFeedback("error","The charges balance, but " + metal.symbol + " has the wrong charge for this compound. " +
+        (LEVELS[state.level].formulaMode==="always" ? "Compare your formula with the one you were asked for." : "Look at the name again, then try the other " + metal.symbol + " ion."));
       return;
     }
     if(g > 1){
-      setFeedback("error","The pieces fit, but you've built the same pattern " + g + " times. A formula uses the smallest set that fits, so remove the extra pieces.");
+      setFeedback("error","The charges balance, but you've built the same pattern " + g + " times. A formula uses the smallest set that balances, so remove the extra ions.");
       return;
     }
     solve(challenge);
@@ -985,6 +1212,7 @@
       state.challengeIndex++;
       state.workspace = [];
       state.solved = false;
+      state.reveal = false;
       setFeedback("neutral", START_MESSAGE);
       render();
     } else if(state.level < LEVELS.length-1){
@@ -1074,8 +1302,8 @@
     const level = LEVELS[state.level];
     if(state.view==="finished"){
       const left = LEVELS.map((l,i)=>i+1).filter(n=>!state.completed.includes(n-1));
-      el.innerHTML = '<div class="banner win"><h2>You finished ' + (left.length ? "Level 6, the last level" : "all 6 levels") + '</h2>' +
-        '<p>' + (left.length ? "You haven't finished these levels yet: " + left.join(", ") + ". Pick one above to keep going." : "You can balance simple, variable-charge and polyatomic ions. Pick any level above to practise again.") + '</p></div>';
+      el.innerHTML = '<div class="banner win"><h2>You finished ' + (left.length ? "the last level" : "all " + LEVELS.length + " levels") + '</h2>' +
+        '<p>' + (left.length ? "You haven't finished these levels yet: " + left.join(", ") + ". Pick one above to keep going." : "You can write ionic formulas from the name alone, including polyatomic ions. Pick any level above to practise again.") + '</p></div>';
       return;
     }
     const intro = LEVEL_INTROS[state.level];
@@ -1084,7 +1312,8 @@
     el.innerHTML = '<div class="banner win">' +
       (cleared ? '<span class="docket-label">Level ' + state.level + ' complete</span>' : '') +
       '<h2>' + level.name + '</h2><p style="font-size:15.5px;line-height:1.5;max-width:64ch">' + intro.text + '</p>' +
-      '<div class="learn-pic">' + jigsawSVG(ions,{scale:1.2}) + '<p class="jig-formula">Example:<b>' + benchFormula(ions) + '</b></p></div>' +
+      (intro.learn ? '<div class="learn-ions">' + intro.learn.map(k=>{ const e = ionEntry(k); return '<span><b class="chip" style="background:' + e.bg + ';color:' + e.fg + '">' + ionLabel(e) + '</b>' + e.name + ' ' + fmtCharge(e.charge) + '</span>'; }).join("") + '</div>' : '') +
+      '<div class="learn-pic">' + (stageOf(state.level)==="jigsaw" ? jigsawSVG(ions,{scale:1.2}) : chipsHTML(ions,{showCharge:true})) + '<p class="jig-formula">Example:<b>' + benchFormula(ions) + '</b></p></div>' +
       '<button class="btn primary" id="btn-start-level">Start: ' + level.challenges.length + ' compounds</button></div>';
     document.getElementById("btn-start-level").addEventListener("click", ()=>{ state.view = "play"; render(); });
   }
@@ -1092,17 +1321,29 @@
   function renderLevels(){
     const el = document.getElementById("levels");
     el.innerHTML = "";
-    const add = (text, active, title, fn)=>{
+    const add = (parent, text, active, title, fn)=>{
       const b = document.createElement("button");
       b.className = "level-btn" + (active ? " active" : "");
       b.textContent = text;
       b.title = title;
+      b.setAttribute("aria-label", title);
       if(active) b.setAttribute("aria-current","true");
       b.addEventListener("click", fn);
-      el.appendChild(b);
+      parent.appendChild(b);
     };
-    add("How it works", state.view==="learn", "Worked example", ()=>{ state = levelState(0,"learn"); render(); });
-    LEVELS.forEach((l,i)=> add((state.completed.includes(i) ? "✓ " : "") + "Level " + (i+1), state.view!=="learn" && state.level===i, l.name, ()=>goToLevel(i)));
+    add(el, "How it works", state.view==="learn", "Worked example", ()=>{ state = levelState(0,"learn"); render(); });
+    STAGES.forEach(stage=>{
+      const label = document.createElement("span");
+      label.className = "stage-label";
+      label.textContent = stage.label;
+      const row = document.createElement("span");
+      row.className = "stage-row";
+      row.appendChild(label);
+      el.appendChild(row);
+      LEVELS.forEach((l,i)=>{
+        if(stageOf(i)===stage.id) add(row, (state.completed.includes(i) ? "✓ " : "") + (i+1), state.view!=="learn" && state.level===i, l.name, ()=>goToLevel(i));
+      });
+    });
   }
 
   function renderDocket(){
@@ -1113,7 +1354,7 @@
       : "The charges are now hidden on the table. Use the group number to work them out.";
     document.getElementById("docket-slot").innerHTML =
       '<div class="docket">' +
-        '<span class="docket-label">' + level.name + ' &middot; ' + (state.challengeIndex+1) + ' / ' + state.order.length + '</span>' +
+        '<span class="docket-label">' + (stageOf(state.level)==="jigsaw" ? '' : STAGES.find(x=>x.id===stageOf(state.level)).label + ' &middot; ') + level.name + ' &middot; ' + (state.challengeIndex+1) + ' / ' + state.order.length + '</span>' +
         '<p class="docket-name">Make: ' + c.name + '</p>' +
         (formulaVisible() ? '<span class="docket-formula">' + c.formula + '</span>' : '') +
         '<p class="docket-hint">' + hint + '</p>' +
@@ -1124,13 +1365,18 @@
     const el = document.getElementById("jig-bench"), ions = state.workspace, t = chargeTotals();
     document.getElementById("read-moves").textContent = state.movesLeft + " / " + TOTAL_MOVES;
     document.getElementById("read-score").textContent = state.score + " / " + state.order.length;
-    document.getElementById("read-charge").textContent = ions.length ? fmtCharge(t.pos-t.neg) : "—";
-    const heads = '<div class="jig-heads"><span>Positive ions<b>' + (t.pos ? fmtCharge(t.pos) : "0") + '</b></span><span>Negative ions<b>' + (t.neg ? fmtCharge(-t.neg) : "0") + '</b></span></div>';
+    const stage = stageOf(state.level), jigsaw = stage==="jigsaw";
+    document.getElementById("read-third-label").textContent = stage==="memory" ? "Hints used" : "Total charge";
+    document.getElementById("read-charge").textContent = stage==="memory" ? state.hints
+      : !jigsaw && !state.solved ? "Add it up" : ions.length ? fmtCharge(t.pos-t.neg) : "—";
+    const total = c=> jigsaw || state.solved ? '<b>' + fmtCharge(c) + '</b>' : '';
+    const heads = '<div class="jig-heads"><span>Positive ions' + total(t.pos) + '</span><span>Negative ions' + total(-t.neg) + '</span></div>';
     if(!ions.length){
-      el.innerHTML = heads + '<p class="jig-empty">The bench is empty. Add ions from the table below.</p>';
+      el.innerHTML = heads + '<p class="jig-empty">The bench is empty. Add ions from the table.</p>';
       return;
     }
-    el.innerHTML = heads + jigsawSVG(ions, {interactive:!state.solved, ghost:true, newId:newPieceId}) +
+    el.innerHTML = heads + (jigsaw ? jigsawSVG(ions, {interactive:!state.solved, ghost:true, newId:newPieceId})
+      : chipsHTML(ions, {interactive:!state.solved, showCharge: stage==="charges" || state.reveal || state.solved})) +
       '<p class="jig-formula">Your formula:<b>' + benchFormula(ions) + '</b></p>';
     if(state.solved) return;
     el.querySelectorAll("[data-piece]").forEach(g=>{
@@ -1188,7 +1434,12 @@
     return btn;
   }
 
+  function plainTile(e, showCharge){
+    return '<span class="plain" style="background:' + e.bg + ';color:' + e.fg + '">' + (showCharge ? ionLabel(e) : subscripts(e.symbol)) + '</span>';
+  }
+
   function renderPalette(){
+    const stage = stageOf(state.level);
     const palette = document.getElementById("palette"), show = chargesVisible();
     palette.innerHTML = "";
     const column = g=> g<=2 ? g : g-9;   // groups 13-18 sit after a narrow gap
@@ -1202,30 +1453,39 @@
     });
     ORDER.forEach(sym=>{
       const e = ELEMENTS[sym], entry = ionEntry(sym);
-      const inner = show && e.charge!==null
+      const inner = show && e.charge!==null && stage==="jigsaw"
         ? tileSVG(entry, 0.42, 36)
-        : '<span class="plain" style="background:' + e.bg + ';color:' + e.fg + '">' + sym + '</span>';
+        : plainTile(entry, show && e.charge!==null);
       const btn = makeTile(entry, inner, e.name + (show && e.charge!==null ? " " + fmtCharge(e.charge) : ""));
       btn.style.gridColumn = column(e.group);
       btn.style.gridRow = e.period + 1;
       palette.appendChild(btn);
     });
-    document.getElementById("palette-caption").textContent = show
+    document.getElementById("palette-caption").textContent = stage==="memory"
+      ? "The numbers along the top are groups."
+      : show
       ? "The numbers along the top are groups. Plain tiles, such as carbon and the noble gases, don't form simple ions."
       : "Groups 1, 2 and 13 form 1+, 2+ and 3+ ions. Groups 15, 16 and 17 form 3−, 2− and 1− ions. The jigsaw piece appears when you add one.";
   }
 
   function renderIonRow(){
-    const metals = Object.values(TRANSITION_METALS).filter(e=>e.minLevel<=state.level);
-    const groups = Object.values(POLYATOMIC_IONS).filter(e=>e.minLevel<=state.level);
+    const level = LEVELS[state.level], stage = stageOf(state.level);
+    const jigsaw = stage==="jigsaw", memory = stage==="memory";
+    const include = (e, on)=> jigsaw ? e.minLevel<=state.level : on;
+    let metals = Object.values(TRANSITION_METALS).filter(e=>include(e, level.metals));
+    const groups = Object.values(POLYATOMIC_IONS).filter(e=>include(e, level.groups));
+    if(memory) metals = Array.from(new Set(metals.map(e=>e.symbol))).map(memoryMetal);
     const row = document.getElementById("ion-row");
-    document.getElementById("ion-section").hidden = !metals.length;
-    document.getElementById("ion-label").textContent = groups.length ? "Metals with more than one ion, and polyatomic ions" : "Metals with more than one ion";
+    document.getElementById("ion-section").hidden = !metals.length && !groups.length;
+    document.getElementById("ion-label").textContent = groups.length && metals.length ? "Metals with more than one ion, and polyatomic ions"
+      : groups.length ? "Polyatomic ions" : "Metals with more than one ion";
     row.innerHTML = "";
     metals.concat(groups).forEach(e=>{
-      // Levels 5 and 6 test the charge, so don't print the Roman numeral there.
+      // From Level 5 the charge is tested, so don't print the Roman numeral there.
       const name = state.level>=4 ? e.name.replace(/\(.*\)/,"") : e.name;
-      row.appendChild(makeTile(e, tileSVG(e, 0.38, e.symbol.length>3 ? 23 : 36) + '<small>' + name + '</small>', name + " " + fmtCharge(e.charge)));
+      row.appendChild(makeTile(e,
+        (jigsaw ? tileSVG(e, 0.38, e.symbol.length>3 ? 23 : 36) : plainTile(e, !memory)) + '<small>' + name + '</small>',
+        name + (memory ? "" : " " + fmtCharge(e.charge))));
     });
   }
 
